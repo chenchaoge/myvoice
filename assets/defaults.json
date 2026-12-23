@@ -1,0 +1,46 @@
+{
+  "max_segment_chars": 120,
+  "paragraph_pause_ms": 500,
+  "sentence_pause_ms": 150,
+  "smoke_text": "这是一段安装测试，用来确认本机可以正常合成中文。测试会按照单段上限的长度来合成，这样正式配音时每一段都不会因为显存或内存不够而失败。如果这一段能顺利读完，说明当前选定的运行方式可以放心使用，后面配长稿时也会按同样的长度来切分，整个过程不需要联网。",
+  "smoke_timeout_s": 1200,
+  "ref_audio_hint_s": [3, 30],
+  "audio_prep": {
+    "denoise_db": 12,
+    "voice_eq": [
+      "highpass=f=80:p=2:t=q:w=0.541",
+      "highpass=f=80:p=2:t=q:w=1.307",
+      "equalizer=f=4000:t=o:w=1:g=-2.5"
+    ],
+    "target_lufs": -19.0,
+    "lufs_tolerance": 0.3,
+    "true_peak_max_db": -1.0,
+    "limiter": "attack=5:release=50:level=0:latency=1",
+    "max_tries": 4,
+    "out_rate": 24000,
+    "gate_min_zero_ms": 20,
+    "timeout_base_s": 60,
+    "timeout_per_audio_s": 5
+  },
+  "pause_qa": {
+    "enabled": true,
+    "max_attempts": 7,
+    "seed_offsets": [0, 39, 85, 161, 275, 467, 691],
+    "frame_ms": 5,
+    "silence_db": -35.0,
+    "scan_min_ms": 65,
+    "min_pause_ms": 100,
+    "deep_db": -55.0,
+    "long_pause_ms": 115,
+    "mid_db": -45.0,
+    "stretch_pause_ms": 65,
+    "stretch_char_ms": 240,
+    "punc_tolerance_chars": 1,
+    "min_asr_sim": 0.85,
+    "cps_range": [3.0, 7.6],
+    "short_text_chars": 8,
+    "short_cps_range": [2.0, 8.8],
+    "initial_prompt": "以下是普通话简体中文，请使用简体汉字转写。",
+    "fade_ms": 8
+  }
+}

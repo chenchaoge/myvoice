@@ -1,0 +1,48 @@
+{
+  "audiocpp": {
+    "version": "v0.9.8-mr3-acemusic",
+    "release_page": "https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.8-mr3-acemusic",
+    "cli": "audiocpp_cli.exe",
+    "gpu_profiles": [
+      {"name": "standard", "label": "标准模式", "mode": "offline", "session_options": []},
+      {"name": "lowmem", "label": "省显存模式", "mode": "streaming", "session_options": [
+        "qwen3_tts.mem_saver=true",
+        "qwen3_tts.kv_cache_type=f16"
+      ]}
+    ],
+    "packages": {
+      "cuda13.3": {
+        "backend": "cuda",
+        "min_cuda": [13, 3],
+        "cli": {"size": 37646336, "sha256": "cc5dfe2c8c54484f52186d889c741b29dd7d833ae623792c2754dcc79e336148"},
+        "archives": [
+          {"name": "audio-v0.9.8-mr3-acemusic-bin-windows-x64-cuda13.3.zip", "size": 287408835, "sha256": "4483603b89947f53c26b85a94a23dd4281ded7e20a105741b98bdef5760920e9", "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.8-mr3-acemusic/audio-v0.9.8-mr3-acemusic-bin-windows-x64-cuda13.3.zip"},
+          {"name": "audio-v0.9.8-mr3-acemusic-cudart-windows-x64-cuda13.3.zip", "size": 575457454, "sha256": "995d2dc2525d7672cb3b763efa6448939a5a0ad9bd23b8ddf977f03a0a993472", "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.8-mr3-acemusic/audio-v0.9.8-mr3-acemusic-cudart-windows-x64-cuda13.3.zip"}
+        ]
+      },
+      "cuda12.4": {
+        "backend": "cuda",
+        "min_cuda": [12, 4],
+        "cli": {"size": 37664768, "sha256": "e53e38f0b663eb84ba7d9127c437bdfaf22b538a47a842d79d4f857691f6eb0b"},
+        "archives": [
+          {"name": "audio-v0.9.8-mr3-acemusic-bin-windows-x64-cuda12.4.zip", "size": 476449968, "sha256": "acc93c4ababc973b9cca29839314dcabdb0b67e0780e013c00aa5ca4fd9b28dc", "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.8-mr3-acemusic/audio-v0.9.8-mr3-acemusic-bin-windows-x64-cuda12.4.zip"},
+          {"name": "audio-v0.9.8-mr3-acemusic-cudart-windows-x64-cuda12.4.zip", "size": 607273675, "sha256": "09ed0da309344dfbaafd5eb4729198ffa931a5a08f3579226f26dfc99e839405", "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.8-mr3-acemusic/audio-v0.9.8-mr3-acemusic-cudart-windows-x64-cuda12.4.zip"}
+        ]
+      },
+      "vulkan": {
+        "backend": "vulkan",
+        "cli": {"size": 36844032, "sha256": "742812fb3e7ef8354fbb0d59e8a6ee75cc6e0f93286eba6bf6403d09445a981f"},
+        "archives": [
+          {"name": "audio-v0.9.8-mr3-acemusic-bin-windows-x64-vulkan-portable.zip", "size": 58397746, "sha256": "654ca7de4f4b1ba484f3ec2a097971f419c1174ae7cbe361c56f0dc9b3b4d17f", "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.8-mr3-acemusic/audio-v0.9.8-mr3-acemusic-bin-windows-x64-vulkan-portable.zip"}
+        ]
+      },
+      "cpu": {
+        "backend": "cpu",
+        "cli": {"size": 36844032, "sha256": "7c38f2b8c3f76b2771838be375a8001a885f2fea487f1e53bb745373be22b9c5"},
+        "archives": [
+          {"name": "audio-v0.9.8-mr3-acemusic-bin-windows-x64-cpu-portable.zip", "size": 41084349, "sha256": "a124ca7aa72a06384d69088bd8473320f45f787d2446cc34e975db6d57b49786", "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.8-mr3-acemusic/audio-v0.9.8-mr3-acemusic-bin-windows-x64-cpu-portable.zip"}
+        ]
+      }
+    }
+  }
+}

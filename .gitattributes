@@ -1,0 +1,6 @@
+# 换行固定下来，不随各人电脑上的git设置变：Windows的.cmd要CRLF，Mac的入口脚本要LF
+*.cmd text eol=crlf
+scripts/myvoice text eol=lf
+*.py text eol=lf
+*.lock text eol=lf
+*.wav binary

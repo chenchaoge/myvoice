@@ -1,0 +1,45 @@
+# Python缓存
+__pycache__/
+*.pyc
+
+# 临时文件、日志
+*.tmp
+*.part
+*.log
+*.verified
+
+# test目录是作者本机测试用的：目录上传，里面的东西不上传
+test/*
+!test/.gitkeep
+
+# 录音和配音成品是个人内容，不上传；只留安装试跑要用的那段
+*.wav
+*.mp3
+*.m4a
+*.flac
+!assets/test/*.wav
+
+# 模型、运行程序、虚拟环境：平时在运行目录里，万一放到这里也不上传
+*.gguf
+*.safetensors
+*.zip
+*.exe
+*.dll
+venv/
+.venv/
+runtime.json
+
+# 密钥
+.env
+.env.*
+
+# AI工具在这个目录里生成的本机设置
+.claude/
+.serena/
+
+# 系统和编辑器自动生成的
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -1,0 +1,65 @@
+{
+  "mac": {
+    "repo": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit",
+    "revision": "e7dd0585652209fa0d7783659aad4e8a324de11c",
+    "modelscope": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit",
+    "local_dir": "Qwen3-TTS-12Hz-1.7B-Base-8bit",
+    "language": "chinese",
+    "files": [
+      {"path": "README.md", "size": 1026, "sha256": "7e03a5e92d1cd6208630c228e0b2fbf9b5de2035ebe189a7fc812a3453422c8c"},
+      {"path": "config.json", "size": 5522, "sha256": "b14fba6bfd391968876248b843b095696b0188187a3d774a3bddc32544d15627"},
+      {"path": "generation_config.json", "size": 245, "sha256": "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa"},
+      {"path": "merges.txt", "size": 1671839, "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"},
+      {"path": "model.safetensors", "size": 2417320525, "sha256": "b965c581ccf6aa852a4124feeb7a8a111542ee7b213139368b4cc7ba7fd4728b"},
+      {"path": "model.safetensors.index.json", "size": 78070, "sha256": "9592a7c0ac3261a6211978416ef1796d3841225ac0ff0f9d6bfb5d1a6b49e5e9"},
+      {"path": "preprocessor_config.json", "size": 127, "sha256": "efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119"},
+      {"path": "tokenizer_config.json", "size": 7344, "sha256": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670"},
+      {"path": "vocab.json", "size": 2776833, "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"},
+      {"path": "speech_tokenizer/config.json", "size": 2336, "sha256": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167"},
+      {"path": "speech_tokenizer/configuration.json", "size": 76, "sha256": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd"},
+      {"path": "speech_tokenizer/model.safetensors", "size": 682293092, "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"},
+      {"path": "speech_tokenizer/preprocessor_config.json", "size": 234, "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb"}
+    ],
+    "qa_model": {
+      "repo": "mlx-community/whisper-small-asr-8bit",
+      "revision": "2e0a758315ff95826b7400870b437fa633d4b760",
+      "modelscope": "mlx-community/whisper-small-asr-8bit",
+      "local_dir": "whisper-small-asr-8bit",
+      "files": [
+        {"path": "README.md", "size": 3174, "sha256": "15e04894fe3ba139ccceb59df4a00687cbf76fefdc3fed736fbc65fbaffc53b0"},
+        {"path": "added_tokens.json", "size": 34604, "sha256": "9715fd2243b6f06a5858b5e32950d2853f73dd5bc201aafcf76f5082a2d8acd1"},
+        {"path": "config.json", "size": 2620, "sha256": "21db970c56ffa4abe05ccca77a07089922aefc7fb75d984d89462d404f992b01"},
+        {"path": "generation_config.json", "size": 3868, "sha256": "71565b8ef50d0bf7a1193ed4bbed195b94e70c18894d81bba2f1233dcec3ab53"},
+        {"path": "merges.txt", "size": 493869, "sha256": "2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6"},
+        {"path": "model.safetensors", "size": 258118176, "sha256": "968ec676b86a5369a4c25514b60f8dd12257f9db799dd1ded9ab42fee9012714"},
+        {"path": "model.safetensors.index.json", "size": 56742, "sha256": "26566bcb15727b5417f6d8f7ade9d1e166d13f6037cd56d273484098a1dcafa4"},
+        {"path": "normalizer.json", "size": 52666, "sha256": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd"},
+        {"path": "preprocessor_config.json", "size": 184990, "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"},
+        {"path": "special_tokens_map.json", "size": 2194, "sha256": "e67ae3a0aaa99abcd9f187138e12db1f65c16a14761c50ef10eef2c174a7a691"},
+        {"path": "tokenizer.json", "size": 2480466, "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"},
+        {"path": "tokenizer_config.json", "size": 282683, "sha256": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce"},
+        {"path": "vocab.json", "size": 835550, "sha256": "8f680bba319e01a653d2e8a5dbc17a9157179e0576e6ce74ce0c06356c6e24f9"}
+      ]
+    }
+  },
+  "windows": {
+    "repo": "audio-cpp/audio.cpp-gguf",
+    "revision": "6cfb9fb92f11caa4c99665eff95f9ed44daad818",
+    "modelscope": "audio-cpp/audio.cpp-gguf",
+    "local_dir": "Qwen3-TTS-12Hz-1.7B-Base-GGUF",
+    "language": "zh",
+    "family": "qwen3_tts",
+    "files": [
+      {"path": "Qwen3-TTS-12Hz-1.7B-Base-GGUF/qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf", "size": 2695186240, "sha256": "92641a8022d521efd79a5db45e952589b3f2b781680f9abfcf26f075d37b86c6"}
+    ],
+    "qa_model": {
+      "repo": "FunAudioLLM/SenseVoiceSmall-GGUF-audiocpp",
+      "revision": "5c3fcfe748a8714216bc135476d5863084fddb72",
+      "modelscope": "callxxa/SenseVoiceSmall-GGUF-audiocpp",
+      "local_dir": "SenseVoiceSmall-GGUF-audiocpp",
+      "files": [
+        {"path": "sensevoice-small-q8-audiocpp-v1.gguf", "size": 254211200, "sha256": "4dedf169f625437fb336f2959674f399819729a765e184128c0e25a6e16ff0ec"}
+      ]
+    }
+  }
+}

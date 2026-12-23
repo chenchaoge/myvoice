@@ -1,0 +1,15 @@
+#!/bin/sh
+# Mac入口：找到Python后把全部参数交给narrate.py。装好后优先用运行目录里的虚拟环境
+DIR="$(cd "$(dirname "$0")" && pwd)"
+HOME_DIR="${MYVOICE_HOME:-$HOME/.local/share/myvoice}"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONUTF8=1
+if [ -x "$HOME_DIR/venv/bin/python" ]; then
+  PY="$HOME_DIR/venv/bin/python"
+elif command -v python3.11 >/dev/null 2>&1; then
+  PY="python3.11"
+else
+  echo "错误：找不到Python 3.11。请先安装原生arm64版的Python 3.11（python.org或Homebrew），再重试" >&2
+  exit 2
+fi
+exec "$PY" "$DIR/narrate.py" "$@"
