@@ -1,9 +1,11 @@
 <div align="center">
 
-# MyVoice：用你的声音，在自己电脑上给文稿进行多语言配音
+# MyVoice：用你的声音，在电脑上给文稿进行配音(多语言)
 
 [![Version](https://img.shields.io/badge/version-0.9.0-2563EB.svg?style=flat-square)](VERSION)
 [![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-16A34A.svg?style=flat-square)](LICENSE)
+
+## [▶ 点这里试听：我的原声，和克隆出来的中文、英语、日语配音](https://chenchaoge.com/myvoice)
 
 <br>
 <b>一键搭建，免费版本地声音克隆和配音方案</b><br>
