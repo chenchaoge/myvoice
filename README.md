@@ -2,7 +2,7 @@
 
 # MyVoice：用你的声音，在电脑上给文稿进行配音(多语言)
 
-[![Version](https://img.shields.io/badge/version-0.9.0-2563EB.svg?style=flat-square)](VERSION)
+[![Version](https://img.shields.io/badge/version-0.9.1-2563EB.svg?style=flat-square)](VERSION)
 [![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-16A34A.svg?style=flat-square)](LICENSE)
 
 ## [▶ 点这里试听：我的原声，和克隆出来的中文、英语、日语配音](https://chenchaoge.com/myvoice)
@@ -27,7 +27,16 @@ git clone https://github.com/chenchaoge/myvoice.git ~/.claude/skills/myvoice
 
 <br>
 
-## 最近主要更新 日期：1223
+## 最近主要更新
+
+### v0.9.1（12月29日）：新增Intel Mac支持
+
+Intel Mac 现在可以用本机 CPU 克隆声线、给文稿配音并导出 WAV。安装时，MyVoice 会自动识别芯片，为 Intel Mac 选择 audio.cpp，支持录音降噪、自动转写、停顿检查和异常段落重配。
+
+- **系统要求**为 macOS 13.3 及以上，需安装 x86_64 或通用版 Python 3.11。
+- **首次安装**约下载 2.9GB。安装时会在本机试跑并测出配音速度，装好后可以离线使用。
+
+### 12 月 23 日
 
 1. 录音预处理：建声线前自动降噪、美化人声、统一响度，不用先拿别的软件修录音；
 2. 电脑里已经有的模型和程序直接用，不重复下载；
@@ -77,7 +86,8 @@ MyVoice是一个能一键搭建本地配音方案的SKILL。把它装进你的AI
 
 | 电脑 | 要求 | 怎么跑 |
 | --- | --- | --- |
-| Mac | Apple芯片，macOS 14及以上，Python 3.11 | MLX |
+| Apple芯片Mac | macOS 14及以上，原生arm64 Python 3.11 | MLX |
+| Intel Mac | macOS 13.3及以上，x86_64 Python 3.11 | audio.cpp（纯CPU） |
 | Windows有N卡 | x64，NVIDIA驱动支持CUDA 12.4及以上，Python 3.10以上 | audio.cpp（CUDA） |
 | Windows没有N卡 | x64，Python 3.10以上 | audio.cpp（AMD或Intel显卡用Vulkan，不行就用CPU） |
 
@@ -85,13 +95,13 @@ MyVoice是一个能一键搭建本地配音方案的SKILL。把它装进你的AI
 
 | 设备 | 最低型号 | 显存或内存 | 其他要求 |
 | --- | --- | --- | --- |
-| Mac | M1芯片，比如2020年的MacBook Air、Mac mini | 内存8GB，建议16GB | macOS 14及以上 |
+| Apple芯片Mac | M1芯片，比如2020年的MacBook Air、Mac mini | 内存8GB，建议16GB | macOS 14及以上 |
 | N卡 | GTX 10系列，比如GTX 1050 Ti | 显存4GB | 显卡驱动551.61及以上 |
 | AMD显卡 | RX 400、RX 500系列，比如RX 570 | 显存4GB | 显卡驱动支持Vulkan 1.2 |
 | Intel独立显卡 | Arc A310 | 显存4GB | 显卡驱动支持Vulkan 1.2 |
-| 没有显卡，只用CPU | Intel第4代酷睿，比如i5-4570；AMD第1代锐龙，比如Ryzen 5 1600 | 内存8GB，建议16GB | 能跑，但比有显卡慢 |
+| Windows纯CPU | Intel第4代酷睿，比如i5-4570；AMD第1代锐龙，比如Ryzen 5 1600 | 内存8GB，建议16GB | 能跑，但比有显卡慢 |
 
-- 型号比表里新、显存或内存不低于表里的，都可以用。
+- Intel Mac用本机CPU合成，具体机型的兼容性和速度以安装时的试跑结果为准。
 - Windows上实测过的是RX 6500 XT（4GB显存）和i5-12400F。表里的最低型号是按模型大小、运行程序支持的显卡范围推算的，没有逐台试过。
 - 不确定自己的电脑行不行，直接装就知道：安装时会实际试跑，显卡跑不通会自动改用CPU。
 
@@ -108,7 +118,7 @@ Mac和Windows都有：
 1. 把整个`myvoice`文件夹放进你的AI的skills目录。你的AI没有skills目录，就告诉它文件夹在哪，让它读里面的`SKILL.md`照做。
 2. 跟AI说“帮我装好MyVoice”。它会检查你的电脑，告诉你要下载多少，然后自动装好。
 
-电脑里什么都没有时，要下载：Mac约3.2GB，另加Python包；Windows约2.9GB，有N卡的约3.9GB。
+全新安装时，Apple芯片Mac约下载3.2GB，另加Python包。Intel Mac和Windows约下载2.9GB，Windows有N卡时约3.9GB。
 
 需要你自己先有的只有Python（版本见上面的表），没有的话AI会问过你再装。其余的模型、运行程序、降噪和转格式工具，都由安装过程准备好。
 
@@ -201,15 +211,15 @@ myvoice/
 ├── assets/
 │   ├── defaults.json    # 录音预处理、停顿重配、分段的参数
 │   ├── model.json       # 用哪些模型：下载位置、大小、校验值
-│   ├── engines.json     # Windows的配音运行程序：下载位置、大小、校验值
+│   ├── engines.json     # Intel Mac和Windows的配音运行程序、下载位置、大小、校验值
 │   ├── tools.json       # ffmpeg和降噪程序：下载位置、大小、校验值
 │   └── test/            # 安装时试跑用的录音和逐字稿
 └── scripts/
     ├── myvoice, myvoice.cmd  # 命令入口，Mac用前一个，Windows用后一个
     ├── narrate.py       # 六个命令：检查、安装、建声线、改逐字稿、列声线、配音
-    ├── requirements-mac.lock  # Mac要装的Python包，版本锁定
+    ├── requirements-mac.lock  # Apple芯片Mac要装的Python包，版本锁定
     ├── core/            # Mac和Windows共用：找现成文件、下载、录音预处理、分段、判定停顿、拼接
-    └── backends/        # 各自的配音和语音识别：Mac用MLX，Windows用audio.cpp
+    └── backends/        # Apple芯片Mac用MLX，Intel Mac和Windows用audio.cpp
 ```
 
 ---

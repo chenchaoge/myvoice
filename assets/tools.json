@@ -6,6 +6,12 @@
       "archive": {"name": "ffmpeg-9.1-essentials_build.zip", "size": 119467219, "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd", "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip"},
       "exe": "ffmpeg-9.1-essentials_build/bin/ffmpeg.exe"
     },
+    "mac_intel": {
+      "version": "9.1",
+      "source": "Martin Riedl的macOS x86_64构建（带Developer ID签名），GPLv3",
+      "archive": {"name": "ffmpeg-9.1-macos-amd64.zip", "size": 34064287, "sha256": "35b3d82cccc2c1d644d49d15f5e57eb913a08ef68f798042c90eecec62c51f1e", "url": "https://ffmpeg.martin-riedl.de/download/macos/amd64/1795212433_9.1/ffmpeg.zip"},
+      "exe": "ffmpeg"
+    },
     "mac": {
       "version": "9.1",
       "source": "Martin Riedl的macOS arm64构建（带Developer ID签名），GPLv3",
@@ -15,6 +21,7 @@
   },
   "deep_filter": {
     "version": "0.5.6",
+    "mac_intel": {"name": "deep-filter-0.5.6-x86_64-apple-darwin", "size": 29933512, "sha256": "d3be84003acb7c23e738ad7f70a158ec779a8d233a82e7fa3e717d112eb5b50f", "url": "https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-x86_64-apple-darwin"},
     "source": "DeepFilterNet官方发布的命令行程序，代码和模型权重MIT或Apache-2.0双许可，模型内置在程序里",
     "windows": {"name": "deep-filter-0.5.6-x86_64-pc-windows-msvc.exe", "size": 26912256, "sha256": "75e11fa16445f560cb6b021521ddb89e89270d13b83089705d98776f58fd7915", "url": "https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-x86_64-pc-windows-msvc.exe"},
     "mac": {"name": "deep-filter-0.5.6-aarch64-apple-darwin", "size": 27877081, "sha256": "4601e7f4e4c03e59a4c5b5000216ef3add3e808799cfccd95e14e83ea4611081", "url": "https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-aarch64-apple-darwin"}

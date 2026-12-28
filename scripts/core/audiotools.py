@@ -13,6 +13,7 @@ from pathlib import Path
 
 from core import download
 from core.errors import QvError
+from core.localfiles import executable
 from core.paths import load_asset_json, write_json_atomic
 from core.procwatch import NO_WINDOW, describe_exit
 
@@ -33,7 +34,7 @@ def _downloaded_ffmpeg(rd, cfg):
     except (OSError, ValueError):
         return None
     exe = target / cfg["exe"]
-    return exe if marker == cfg["archive"]["sha256"] and exe.is_file() else None
+    return exe if marker == cfg["archive"]["sha256"] and executable(exe) else None
 
 
 def ffmpeg_candidates(finder):

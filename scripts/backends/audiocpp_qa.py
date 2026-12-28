@@ -1,7 +1,7 @@
-"""Windows端的语音识别：用audio.cpp自带的SenseVoice给出每个字的时间，不合格的段换种子重出；也用来听录音写逐字稿。
+"""Windows和Intel Mac的语音识别：用audio.cpp自带的SenseVoice给出每个字的时间，不合格的段换种子重出；也用来听录音写逐字稿。
 
-判定规则在core/qa_rules.py，和Mac共用；日志写法也和mlx_backend.py一样，speak_flow用同一套代码读。
-识别固定用CPU，不占显存；几种Windows运行包都带CPU库。
+判定规则在core/qa_rules.py，和MLX共用；日志写法也和mlx_backend.py一样，speak_flow用同一套代码读。
+识别固定用CPU，不占显存。
 """
 import json
 import os

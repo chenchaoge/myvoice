@@ -23,8 +23,11 @@ test/*
 *.gguf
 *.safetensors
 *.zip
+*.tar.gz
 *.exe
 *.dll
+*.dylib
+audiocpp_cli
 venv/
 .venv/
 runtime.json

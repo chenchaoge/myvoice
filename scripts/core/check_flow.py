@@ -12,6 +12,8 @@ def _device_text(plat):
     """还没装过时，说清楚这台电脑会走哪条路。"""
     if plat == "mac":
         return f"{mac_chip_name() or 'Apple芯片'}，用MLX"
+    if plat == "mac_intel":
+        return f"{mac_chip_name() or 'Intel芯片'}，用audio.cpp纯CPU"
     cuda = detect_nvidia()
     if cuda is None:
         return "没有检测到N卡，安装时先试AMD或Intel显卡加速（Vulkan），跑不通再用CPU"
@@ -31,8 +33,11 @@ def run_check():
     plat = detect_platform()
     rd = run_dir()
     runtime = load_runtime() or {}
+    if runtime.get("platform") != plat:
+        runtime = {}
     installed = runtime.get("schema") == RUNTIME_SCHEMA
-    print(f"系统：{'Mac（Apple芯片）' if plat == 'mac' else 'Windows x64'}，Python {platform.python_version()}")
+    systems = {"mac": "Mac（Apple芯片）", "mac_intel": "Mac（Intel芯片）", "windows": "Windows x64"}
+    print(f"系统：{systems[plat]}，Python {platform.python_version()}")
     if installed:
         print(f"设备：{runtime.get('device_name') or '未知'}，路线{ROUTE_LABELS[runtime['route']]}")
     else:

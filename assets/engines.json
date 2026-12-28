@@ -11,6 +11,13 @@
       ]}
     ],
     "packages": {
+      "mac_intel": {
+        "backend": "cpu",
+        "cli": {"name": "audiocpp_cli", "size": 54803912, "sha256": "6d8e750df7c80aa0168060bd8728ac02468a3d25218ddbd94acdd87de341e11a"},
+        "archives": [
+          {"name": "audio-v0.9.8-mr3-acemusic-bin-macos-x64-cpu.tar.gz", "size": 48370926, "sha256": "ec7ec78f9b941cd42c19d06e1936dcf029f497a5229b22b7b2edc3f9eed75ef9", "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.8-mr3-acemusic/audio-v0.9.8-mr3-acemusic-bin-macos-x64-cpu.tar.gz"}
+        ]
+      },
       "cuda13.3": {
         "backend": "cuda",
         "min_cuda": [13, 3],

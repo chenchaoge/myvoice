@@ -1,7 +1,7 @@
 """停顿与咬字质检的判定规则，Mac和Windows共用：波形静音扫描、标点对齐、打分、备选种子。
 
-只用Python标准库。逐字时间由各平台的识别模型给：Mac是backends/mlx_qa.py（Whisper），
-Windows是backends/audiocpp_qa.py（SenseVoice）。
+只用Python标准库。逐字时间由各平台的识别模型给：Apple芯片Mac是backends/mlx_qa.py（Whisper），
+Intel Mac和Windows是backends/audiocpp_qa.py（SenseVoice）。
 """
 import math
 import re

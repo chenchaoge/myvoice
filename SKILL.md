@@ -1,6 +1,6 @@
 ---
 name: myvoice
-description: MyVoice，在本机用本人录音克隆声线，再用这个声线给文稿配音，输出WAV。用于“用我的录音建立声线”“用已有声线给这篇稿子配音”“看看我建过哪些声线”。支持Apple芯片Mac和Windows（N卡、AMD或Intel显卡、纯CPU都能跑），首次安装后可断网使用。
+description: MyVoice，在本机用本人录音克隆声线，再用这个声线给文稿配音，输出WAV。用于“用我的录音建立声线”“用已有声线给这篇稿子配音”“看看我建过哪些声线”。支持Apple芯片Mac、Intel Mac（纯CPU）和Windows（N卡、AMD或Intel显卡、纯CPU都能跑），首次安装后可断网使用。
 ---
 
 # MyVoice：用自己的声音在本机配音
@@ -31,7 +31,7 @@ description: MyVoice，在本机用本人录音克隆声线，再用这个声线
 
 ## 流程一：安装
 
-1. 运行`myvoice setup`，不用问用户任何问题。它先找电脑里已有的模型和程序，找到就直接用原来的位置；只下载缺的（全部要下载时：Mac约3.2GB，另加Python包；Windows约2.9GB，N卡电脑约3.9GB），再自动选路线并逐项试跑。
+1. 运行`myvoice setup`，不用问用户任何问题。它自动找已有文件、下载缺少的部分并试跑。Apple芯片Mac用MLX（约3.2GB，另加Python包），Intel Mac用audio.cpp纯CPU（macOS 13.3及以上，约2.9GB），Windows约2.9GB，N卡电脑约3.9GB。
    - 用户说某个文件夹里已经有这些文件、`check`却显示缺：加`--look-in "<那个文件夹>"`。
 2. 成功标志：最后打印“setup完成”，下面写着路线、设备和合成速度。“没选上的路线”只是说明，不用处理。
 3. 把路线、设备、速度用一两句话告诉用户。

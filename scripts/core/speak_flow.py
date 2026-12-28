@@ -11,7 +11,7 @@ from core import textprep, voices, wavio
 from core.errors import QvError
 from core.paths import RUNTIME_SCHEMA, load_asset_json, load_runtime, run_dir, write_json_atomic
 from core.procwatch import describe_exit, log_tail
-from core.setup_flow import restore_files
+from core.setup_flow import detect_platform, restore_files
 
 RUNNERS = {"mlx": mlx_launcher, "cuda": audiocpp_backend, "vulkan": audiocpp_backend, "cpu": audiocpp_backend}
 
@@ -23,6 +23,8 @@ def require_runtime():
         raise QvError("还没运行setup：请先运行myvoice setup", code=2)
     if runtime.get("schema") != RUNTIME_SCHEMA:
         raise QvError("skill升级过，请重跑一次myvoice setup：下载过的模型直接复用，原来的声线会自动带过来", code=2)
+    if runtime.get("platform") != detect_platform():
+        raise QvError("运行目录来自其他平台，请在这台电脑上重跑myvoice setup", code=2)
     return runtime
 
 
@@ -34,7 +36,7 @@ def format_seconds(seconds):
 def job_key(voice, ref_text, seed, runtime, segments, qa_enabled=False):
     """同一声线、同一文稿、同一参数和路线得到同一个工作目录，中断后重跑能找回已合成的段。"""
     model_name = Path(runtime["model_path"]).name
-    if runtime["route"] == "mac":  # Mac记的是文件夹，用缓存里的模型时文件夹名不固定，统一按清单里的名字算
+    if runtime["backend"] == "mlx":  # MLX记的是文件夹，用缓存里的模型时文件夹名不固定，统一按清单里的名字算
         model_name = load_asset_json("model.json")["mac"]["local_dir"]
     material = {"voice": voice["id"], "ref_text": ref_text, "seed": seed, "route": runtime["route"],
                 "profile": runtime.get("profile"), "model": model_name,
@@ -111,7 +113,7 @@ def run_speak(voice_key, text_file, out_path, overwrite, estimate_only, no_qa=Fa
         print(f"找到上次已合成的{finished}段，从第{finished + 1}段附近继续", flush=True)
 
     log = work / "speak.log"
-    qa_log = log if runtime["route"] == "mac" else work / "qa.log"  # Windows的合成程序占着speak.log，质检结果另写一份
+    qa_log = log if runtime["backend"] == "mlx" else work / "qa.log"  # audio.cpp的合成程序占着speak.log，质检另写一份
     if todo:
         requests = [{"id": seg_id, "text": seg["text"], "voice_ref": "ref.wav", "reference_text": ref_text,
                      "seed": seed, "language": runtime["language"]} for seg_id, seg in todo]

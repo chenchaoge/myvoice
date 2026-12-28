@@ -1,8 +1,11 @@
-"""下载与校验：原站连不上或太慢时自动换镜像，断点续传，大小与SHA-256校验，安全解压zip。只有setup和自动补下载时联网。"""
+"""下载与校验：原站连不上或太慢时自动换镜像，断点续传，大小与SHA-256校验，安全解压。只有setup和自动补下载时联网。"""
 import hashlib
 import http.client
 import json
 import os
+import shutil
+import tarfile
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -11,6 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 from core.errors import QvError
+from core.paths import skill_version
 
 CHUNK = 1024 * 1024
 SEGMENT = 64 * 1024 * 1024  # 分段下载时每次请求的大小
@@ -175,6 +179,8 @@ class _Reporter:
 def _stream(url, part, start, end, size, reporter):
     """请求[start, end]这一段追加到part，返回写入的字节数。服务器不支持续传时从头整个下。size是整个文件的大小。"""
     request = urllib.request.Request(url, headers={"Range": f"bytes={start}-{end}"})
+    if _site(url) == "ffmpeg.martin-riedl.de":  # 发布站拒绝urllib默认的客户端标识
+        request.add_header("User-Agent", f"MyVoice/{skill_version()}")
     written = 0
     with urllib.request.urlopen(request, timeout=TIMEOUT_S) as resp:
         partial = resp.status == 206
@@ -213,6 +219,25 @@ def _download(url, part, size, label):
         if have == size:
             return
         _stream(url, part, have, min(have + SEGMENT, size) - 1, size, reporter)
+
+
+def extract_tar_program(archive_path, dest, expected):
+    """从Mac运行包中只读指定的普通文件，核验后再替换程序。"""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with tarfile.open(archive_path, "r:gz") as archive, tempfile.TemporaryDirectory(dir=dest.parent) as stage:
+            member = archive.getmember("./" + dest.name)
+            if not member.isfile() or member.size != expected["size"]:
+                raise QvError(f"运行包里的程序类型或大小不符：{dest.name}")
+            temp = Path(stage) / dest.name
+            with archive.extractfile(member) as source, temp.open("wb") as out:
+                shutil.copyfileobj(source, out)
+            if sha256_file(temp) != expected["sha256"]:
+                raise QvError(f"运行包里的程序校验失败：{dest.name}")
+            temp.chmod(0o755)
+            os.replace(temp, dest)
+    except (tarfile.TarError, KeyError, OSError, EOFError) as exc:
+        raise QvError(f"无法解压{archive_path.name}中的{dest.name}：{exc}") from exc
 
 
 def extract_zip(zip_path, dest_dir):

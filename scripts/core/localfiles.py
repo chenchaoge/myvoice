@@ -23,18 +23,22 @@ OPTIONAL_FILES = {"README.md"}  # 说明文件，别的软件下载模型时常�
 
 
 def rel_path(cfg, item):
-    """文件在模型文件夹里的相对路径。Windows配音模型在仓库里多套了一层同名文件夹，这里去掉。"""
+    """文件在模型文件夹里的相对路径。GGUF配音模型在仓库里多套了一层同名文件夹，这里去掉。"""
     return item["path"].removeprefix(cfg["local_dir"] + "/")
 
 
 def model_folder(recorded):
-    """runtime.json里记的模型位置：Mac记的是文件夹，Windows记的是文件。"""
+    """runtime.json里记的模型位置：MLX记的是文件夹，GGUF记的是文件。"""
     path = Path(recorded)
     return path.parent if path.suffix == ".gguf" else path
 
 
 def exe_name(name):
     return f"{name}.exe" if sys.platform == "win32" else name
+
+
+def executable(path):
+    return Path(path).is_file() and os.access(path, os.X_OK)
 
 
 def path_dirs():
@@ -99,6 +103,8 @@ class Finder:
 
     def __init__(self, rd, plat, runtime, look_in=None, full=False, search=True):
         self.rd, self.plat, self.runtime = rd, plat, runtime
+        # Intel Mac和Windows共用同一份GGUF模型清单。
+        self.model_config = load_asset_json("model.json")["windows" if plat == "mac_intel" else plat]
         self.look_in, self.full, self.search = look_in, full, search
         self._look_in_hits = self._disk_hits = None
 
@@ -149,7 +155,7 @@ class Finder:
     def program(self, name, item, recorded):
         """返回和清单一模一样的程序；没有时返回None。name是文件名开头，后面带版本号的也认。"""
         def match(path):
-            return (path.name.lower().startswith(name) and path.is_file() and path.stat().st_size == item["size"]
+            return (path.name.lower().startswith(name) and executable(path) and path.stat().st_size == item["size"]
                     and download.sha256_file(path) == item["sha256"])
 
         near = [Path(recorded)] if recorded else []
@@ -163,12 +169,12 @@ class Finder:
         if self.search:
             near += [d / exe_name("ffmpeg") for d in path_dirs()]
             near += [p for p in self._in_look_in() if p.name.lower() == exe_name("ffmpeg")]
-        return list(dict.fromkeys(p for p in near if p.is_file()))
+        return list(dict.fromkeys(p for p in near if executable(p)))
 
     # ---------- 扫文件夹 ----------
 
     def _wanted(self, name):
-        cfg = load_asset_json("model.json")[self.plat]
+        cfg = self.model_config
         return (name in {exe_name("ffmpeg"), exe_name("audiocpp_cli")} or name.startswith("deep-filter")
                 or name in self._model_names(cfg) or name in self._model_names(cfg["qa_model"]))
 

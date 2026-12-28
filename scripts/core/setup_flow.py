@@ -13,7 +13,7 @@ from pathlib import Path
 from backends import audiocpp_backend, audiocpp_qa, mlx_launcher
 from core import audioprep, audiotools, download, voices, wavio
 from core.errors import QvError
-from core.localfiles import Finder, model_folder, rel_path
+from core.localfiles import Finder, executable, model_folder, rel_path
 from core.paths import (ASSETS_DIR, RUNTIME_SCHEMA, SCRIPTS_DIR, is_ascii_path, load_asset_json, load_runtime,
                         run_dir, save_runtime, skill_version, write_json_atomic)
 from core.procwatch import NO_WINDOW, describe_exit, log_tail, wall_ms_from_log
@@ -23,6 +23,7 @@ WIN_ROUTES = ("cuda", "vulkan", "cpu")
 GPU_RELEASE_WAIT_S = 8
 ROUTE_LABELS = {
     "mac": "Mac（MLX）",
+    "mac_intel": "Intel Mac·纯CPU",
     "cuda": "Windows·N卡（CUDA）",
     "vulkan": "Windows·显卡加速（Vulkan）",
     "cpu": "Windows·纯CPU",
@@ -39,15 +40,26 @@ def now_text():
 def detect_platform():
     machine = platform.machine().lower()
     if sys.platform == "darwin":
-        if machine != "arm64":
-            raise QvError(f"Mac路线需要Apple芯片和原生arm64的Python（当前是{machine}）。"
-                          "Intel芯片的Mac不支持；Apple芯片上用的若是Rosetta版Python，请改装arm64版Python 3.11")
-        return "mac"
+        if machine == "arm64":
+            return "mac"
+        if machine != "x86_64":
+            raise QvError(f"Mac需要arm64或x86_64的Python（当前是{machine}）")
+        # Rosetta下Python也报告x86_64。能原生执行arm64程序的机器应走MLX。
+        try:
+            probe = subprocess.run(["/usr/bin/arch", "-arm64", "/usr/bin/true"], capture_output=True, timeout=10)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise QvError(f"无法识别Mac芯片：{exc}") from exc
+        if probe.returncode == 0:
+            raise QvError("Apple芯片上正在用Rosetta版Python，需要原生arm64的Python 3.11")
+        version = platform.mac_ver()[0]
+        if version and tuple(map(int, version.split(".")[:2])) < (13, 3):
+            raise QvError(f"Intel Mac的audio.cpp运行包需要macOS 13.3及以上（当前是{version}）")
+        return "mac_intel"
     if sys.platform == "win32":
         if machine not in ("amd64", "x86_64"):
             raise QvError(f"Windows路线只支持x64电脑（当前是{machine}）")
         return "windows"
-    raise QvError(f"不支持这个系统：{sys.platform}。目前只支持Apple芯片Mac和x64的Windows")
+    raise QvError(f"不支持这个系统：{sys.platform}。目前只支持Mac和x64的Windows")
 
 
 def try_audio_tools(rd, ffmpeg, deep_filter):
@@ -88,13 +100,13 @@ def setup_audio_tools(finder):
 
 def recorded_models(finder):
     """[(名字, 清单, 上次setup记下的位置)]：配音模型和停顿质检模型。"""
-    cfg = load_asset_json("model.json")[finder.plat]
+    cfg = finder.model_config
     return [("配音模型Qwen3-TTS", cfg, finder.runtime.get("model_path")),
             ("停顿质检模型", cfg["qa_model"], finder.runtime.get("qa_model_path"))]
 
 
 def obtain_models(finder):
-    """返回两个模型的位置：电脑里有就用原位置，没有就下载。Windows的模型是单个文件，返回文件路径；Mac返回文件夹。"""
+    """返回两个模型的位置：电脑里有就用原位置，没有就下载。GGUF返回文件路径，MLX返回文件夹。"""
     paths = []
     for name, cfg, recorded in recorded_models(finder):
         folder = finder.model(cfg, recorded)
@@ -125,9 +137,11 @@ def list_dependencies(finder):
     return [(name, path, 0 if path else size) for name, path, size in rows]
 
 
-def engine_key(engines, runtime):
+def engine_key(engines, finder):
     """用哪个audio.cpp包：装过就是选定的那个，没装过按显卡看。"""
-    chosen = runtime.get("engine", "").split(" ")[-1]
+    if finder.plat == "mac_intel":
+        return "mac_intel"
+    chosen = finder.runtime.get("engine", "").split(" ")[-1]
     if chosen in engines["packages"]:
         return chosen
     return choose_cuda_package(engines["packages"], detect_nvidia() or (0, 0)) or "vulkan"
@@ -136,13 +150,15 @@ def engine_key(engines, runtime):
 def engine_status(finder):
     """list_dependencies里audio.cpp那一行。"""
     engines, runtime = load_asset_json("engines.json")["audiocpp"], finder.runtime
-    if runtime.get("cli") and Path(runtime["cli"]).is_file():
+    if runtime.get("cli") and executable(runtime["cli"]):
         return f"运行程序audio.cpp（{ROUTE_LABELS[runtime['route']]}）", Path(runtime["cli"]), 0
-    key = engine_key(engines, runtime)
+    key = engine_key(engines, finder)
     package = engines["packages"][key]
-    own = package_dir(finder.rd, engines["version"], key) / engines["cli"]
-    ready = package_ready(finder.rd, engines["version"], key, package, engines["cli"])
-    return (f"运行程序audio.cpp（{ROUTE_LABELS[package['backend']]}）",
+    cli_name = package["cli"].get("name", engines["cli"])
+    own = package_dir(finder.rd, engines["version"], key) / cli_name
+    ready = package_ready(finder.rd, engines["version"], key, package, cli_name)
+    route = "mac_intel" if finder.plat == "mac_intel" else package["backend"]
+    return (f"运行程序audio.cpp（{ROUTE_LABELS[route]}）",
             own if ready else finder.program("audiocpp_cli", package["cli"], None),
             sum(a["size"] for a in package["archives"]))
 
@@ -196,7 +212,7 @@ def smoke_test(runtime, rd, defaults, runner):
     return True, None, speed
 
 
-# ---------- Windows ----------
+# ---------- audio.cpp（Windows和Intel Mac） ----------
 
 def detect_nvidia():
     """返回显卡驱动支持的最高CUDA版本(主, 次)；没有N卡或nvidia-smi用不了时返回None。"""
@@ -231,7 +247,7 @@ def package_ready(rd, version, key, package, cli_name):
         marker = json.loads((target / ".installed.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    return marker == [a["sha256"] for a in package["archives"]] and (target / cli_name).is_file()
+    return marker == [a["sha256"] for a in package["archives"]] and executable(target / cli_name)
 
 
 def install_package(rd, version, key, package, cli_name):
@@ -242,9 +258,12 @@ def install_package(rd, version, key, package, cli_name):
         return target
     archives = [download.fetch(download.program_urls(a["url"]), rd / "downloads" / a["name"], a["size"], a["sha256"])
                 for a in package["archives"]]
-    shutil.rmtree(target, ignore_errors=True)
-    for archive in archives:
-        download.extract_zip(archive, target)
+    if key == "mac_intel":
+        download.extract_tar_program(archives[0], target / cli_name, package["cli"])
+    else:
+        shutil.rmtree(target, ignore_errors=True)
+        for archive in archives:
+            download.extract_zip(archive, target)
     write_json_atomic(target / ".installed.json", [a["sha256"] for a in package["archives"]])
     for archive in archives:  # 解压完删掉压缩包省空间，需要时重跑setup会再下
         archive.unlink(missing_ok=True)
@@ -263,7 +282,8 @@ def open_engine(finder, engines, key):
         device = audiocpp_backend.pick_device(devices, package["backend"])
         return device, None if device else f"运行包没找到可用的{package['backend']}设备"
 
-    if not package_ready(finder.rd, engines["version"], key, package, engines["cli"]):
+    cli_name = package["cli"].get("name", engines["cli"])
+    if not package_ready(finder.rd, engines["version"], key, package, cli_name):
         found = finder.program("audiocpp_cli", package["cli"], finder.runtime.get("cli"))
         device, reason = device_of(found) if found else (None, None)
         if device:
@@ -271,13 +291,13 @@ def open_engine(finder, engines, key):
             return found, device, None
         if found:  # 比如旁边缺了显卡运行库
             print(f"电脑里的audio.cpp用不了（{found}）：{reason}，改为下载", flush=True)
-    cli = install_package(finder.rd, engines["version"], key, package, engines["cli"]) / engines["cli"]
+    cli = install_package(finder.rd, engines["version"], key, package, cli_name) / cli_name
     device, reason = device_of(cli)
     return (cli, device, None) if device else (None, None, reason)
 
 
-def try_windows_route(route, finder, engines, model_path, language, defaults):
-    """试一条Windows路线。返回(runtime候选, None)或(None, 没跑通的原因)。"""
+def try_audiocpp_route(route, finder, engines, model_path, language, defaults):
+    """试一条audio.cpp路线。返回(runtime候选, None)或(None, 没跑通的原因)。"""
     packages = engines["packages"]
     if route == "cuda":
         cuda_version = detect_nvidia()
@@ -313,7 +333,7 @@ def try_windows_route(route, finder, engines, model_path, language, defaults):
     return None, "；".join(reasons)
 
 
-def check_windows_qa(runtime, rd, defaults):
+def check_audiocpp_qa(runtime, rd, defaults):
     """让质检识别随包的试跑录音，听对了才算装好。"""
     cfg = merge_qa_config(defaults["pause_qa"])
     work = rd / "work" / "_smoke-qa"
@@ -327,18 +347,21 @@ def check_windows_qa(runtime, rd, defaults):
     shutil.rmtree(work, ignore_errors=True)
 
 
-def setup_windows(finder, force_backend, defaults):
+def setup_audiocpp(finder, force_backend, defaults):
     rd = finder.rd
-    language = load_asset_json("model.json")["windows"]["language"]
+    language = finder.model_config["language"]
     engines = load_asset_json("engines.json")["audiocpp"]
     model_path, qa_model_path = obtain_models(finder)
     rejected = []
-    for route in ([force_backend] if force_backend else WIN_ROUTES):
-        runtime, reason = try_windows_route(route, finder, engines, model_path, language, defaults)
+    routes = ("mac_intel",) if finder.plat == "mac_intel" else WIN_ROUTES
+    for route in ([force_backend] if force_backend else routes):
+        runtime, reason = try_audiocpp_route(route, finder, engines, model_path, language, defaults)
         if runtime:
             runtime["qa_model_path"] = str(qa_model_path)
-            check_windows_qa(runtime, rd, defaults)
+            check_audiocpp_qa(runtime, rd, defaults)
             return runtime, rejected
+        if route == "mac_intel":
+            raise QvError(f"Intel Mac纯CPU试跑没通过：{reason}")
         print(f"{ROUTE_LABELS[route]}没跑通：{reason}", flush=True)
         rejected.append({"route": route, "reason": reason})
     hint = ""
@@ -347,7 +370,7 @@ def setup_windows(finder, force_backend, defaults):
     raise QvError("没有一条Windows路线跑通：" + "；".join(f"{r['route']}：{r['reason']}" for r in rejected) + hint)
 
 
-# ---------- Mac ----------
+# ---------- Apple芯片Mac（MLX） ----------
 
 def venv_ready(rd):
     """虚拟环境建好了，而且装的就是当前锁定的版本。"""
@@ -397,7 +420,7 @@ def setup_mac(finder, defaults):
     model_dir, qa_model_dir = obtain_models(finder)
     runtime = {"route": "mac", "backend": "mlx", "device": None, "device_name": mac_chip_name(),
                "engine": "mlx-audio", "venv_python": str(python), "model_path": str(model_dir),
-               "qa_model_path": str(qa_model_dir), "language": load_asset_json("model.json")["mac"]["language"],
+               "qa_model_path": str(qa_model_dir), "language": finder.model_config["language"],
                "max_segment_chars": defaults["max_segment_chars"]}
     ok, reason, speed = smoke_test(runtime, finder.rd, defaults, mlx_launcher)
     if not ok:
@@ -411,8 +434,8 @@ def setup_mac(finder, defaults):
 def files_present(runtime):
     """runtime.json记下的模型和程序是不是都还在原位置。"""
     tools = runtime["audio_tools"]
-    if not all(Path(p).exists() for p in (tools["ffmpeg"], tools["deep_filter"],
-                                          runtime.get("cli") or runtime.get("venv_python"))):
+    if not all(executable(p) for p in (tools["ffmpeg"], tools["deep_filter"],
+                                       runtime.get("cli") or runtime.get("venv_python"))):
         return False
     finder = Finder(run_dir(), runtime["platform"], runtime)
     return all(finder.complete(cfg, model_folder(recorded)) for _, cfg, recorded in recorded_models(finder))
@@ -432,9 +455,9 @@ def restore_files(runtime):
         tools = setup_audio_tools(finder)
         if finder.plat == "mac":
             runtime["venv_python"] = str(ensure_venv(rd))
-        elif not Path(runtime["cli"]).is_file():
+        elif not executable(runtime["cli"]):
             engines = load_asset_json("engines.json")["audiocpp"]
-            cli, device, reason = open_engine(finder, engines, engine_key(engines, runtime))
+            cli, device, reason = open_engine(finder, engines, engine_key(engines, finder))
             if not cli:
                 raise QvError(f"运行程序audio.cpp没跑通：{reason}。请重跑setup")
             runtime.update(cli=str(cli), device=device["index"], device_name=device["name"])
@@ -471,14 +494,15 @@ def run_setup(force_backend, look_in=None):
     rd.mkdir(parents=True, exist_ok=True)
     old = load_runtime() or {}
     defaults = load_asset_json("defaults.json")
-    finder = Finder(rd, plat, old, Path(look_in).resolve() if look_in else None, full=True)
+    previous = old if old.get("platform") == plat else {}
+    finder = Finder(rd, plat, previous, Path(look_in).resolve() if look_in else None, full=True)
     print("先找电脑里已有的模型和程序，核对大文件要一会儿…", flush=True)
     check_space(finder)
     tools = setup_audio_tools(finder)
     if plat == "mac":
         runtime, rejected = setup_mac(finder, defaults)
     else:
-        runtime, rejected = setup_windows(finder, force_backend, defaults)
+        runtime, rejected = setup_audiocpp(finder, force_backend, defaults)
     copied = voices.import_old_voices(old["user_dir"]) if old.get("user_dir") else 0
     runtime.update({"schema": RUNTIME_SCHEMA, "platform": plat, "skill_version": skill_version(),
                     "audio_tools": tools, "rejected": rejected, "updated": now_text()})

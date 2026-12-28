@@ -1,4 +1,4 @@
-"""Windows后端：调用audio.cpp的命令行程序。CUDA、Vulkan、CPU三条路线共用，只是运行包和--backend不同。
+"""Windows和Intel Mac共用audio.cpp命令行程序，各路线使用对应的运行包和--backend。
 
 两种跑法：
 - offline：整份多段清单交给一个进程，模型只加载一次。显存够时用。
